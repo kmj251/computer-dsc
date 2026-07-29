@@ -10,6 +10,15 @@ properties:
         MinVersion: '10.0.26100'
   configurationVersion: 0.2.0
   resources:
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "Coreutils"
+      directives:
+        description: Install Microsoft Coreutils
+        allowPrerelease: true
+      settings:
+        id: Microsoft.Coreutils
+        source: winget
+        uselatest: true
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: "VLC"
       directives:
