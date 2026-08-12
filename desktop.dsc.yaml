@@ -112,7 +112,7 @@ properties:
         allowPrerelease: true
       settings:
         Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
-        ValueName: NoDesktop
+        ValueName: HideIcons
         ValueData: 1
         ValueType: DWord
         Force: true
