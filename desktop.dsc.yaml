@@ -105,6 +105,18 @@ properties:
         ValueType: DWord
         Force: true
         Ensure: Present
+    - resource: PSDscResources/Registry
+      id: DesktopHideAllIcons
+      directives:
+        description: Hide all desktop icons
+        allowPrerelease: true
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: NoDesktop
+        ValueData: 1
+        ValueType: DWord
+        Force: true
+        Ensure: Present
     - resource: PSDscResources/Script
       id: RestartExplorerForDesktop
       dependsOn:
@@ -113,6 +125,7 @@ properties:
         - DesktopSortByName
         - DesktopIconSpacingHorizontal
         - DesktopIconSpacingVertical
+        - DesktopHideAllIcons
       directives:
         description: Restart Explorer to apply desktop changes
         allowPrerelease: true
