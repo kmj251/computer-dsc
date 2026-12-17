@@ -177,3 +177,21 @@ properties:
         HiddenFiles: Show # [KeepCurrentValue, Hide]
         ItemCheckBoxes: Hide # [KeepCurrentValue, Hide]
         RestartExplorer: True # Use caution when setting `RestartExplorer: true` as this will force explorer to close. Required for all WindowsExplorer settings.
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: "GitHubCopilotApp"
+      directives:
+        description: Install GitHub Copilot App
+        allowPrerelease: true
+      settings:
+        id: GitHub.CopilotApp
+        source: winget
+        uselatest: true
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: "GitHubCopilotCLI"
+      directives:
+        description: Install GitHub Copilot CLI
+        allowPrerelease: true
+      settings:
+        id: GitHub.Copilot
+        source: winget
+        uselatest: true

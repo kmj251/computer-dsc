@@ -9,7 +9,7 @@ Windows configuration files using DSC (Desired State Configuration).
 - **start-menu.dsc.yaml** - Start menu settings
 - **desktop.dsc.yaml** - Desktop icon settings, spacing, and layout
 - **explorer.dsc.yaml** - Windows Explorer settings
-- **software.dsc.yaml** - Software installation via WinGet
+- **software.dsc.yaml** - Software installation via WinGet, including the GitHub Copilot app and CLI
 
 ## Usage
 
@@ -37,7 +37,7 @@ winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/re
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/software.dsc.yaml --accept-configuration-agreements
 ```
 
-### Legacy (all-in-one)
+### Legacy (all-in-one, including the GitHub Copilot app and CLI)
 ```powershell
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/configuration.dsc.yaml --accept-configuration-agreements
 ```
