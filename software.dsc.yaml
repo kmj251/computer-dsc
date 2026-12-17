@@ -152,5 +152,9 @@ properties:
             $pkg = $files | Where-Object { $_.Name -like "$name*" -and $_.Name -match "_(${arch}|neutral)_" } | Select-Object -First 1
             if (-not $pkg) { throw "No $arch package for $name found in $folder" }
             Write-Host "Installing $($pkg.Name)..."
-            Add-AppxPackage -Path $pkg.FullName -DependencyPath $deps.FullName
+            $installParams = @{ Path = $pkg.FullName }
+            if ($deps.Count -gt 0) {
+              $installParams.DependencyPath = @($deps | ForEach-Object { $_.FullName })
+            }
+            Add-AppxPackage @installParams
           }
