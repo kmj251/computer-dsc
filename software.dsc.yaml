@@ -129,18 +129,22 @@ properties:
           $files = @(Get-ChildItem -Path $folder -File -ErrorAction SilentlyContinue |
             Where-Object { $_.Extension -match '^\.(appx|appxbundle|msix|msixbundle)$' })
           if (-not $files) {
-            # winget configure shows only the exception text (no Write-Host or prompts), so the instructions go here.
+            # winget configure truncates exception text to a couple of lines, so show the full instructions in Notepad.
             New-Item -ItemType Directory -Path $folder -Force | Out-Null
-            Start-Process explorer.exe $folder
-            throw ((
-              "MANUAL DOWNLOAD REQUIRED. No package files found in: $folder",
+            $instructions = Join-Path $folder 'README-DOWNLOAD-INSTRUCTIONS.txt'
+            (
+              "MANUAL DOWNLOAD REQUIRED",
+              "",
               "1. In a browser, open https://store.rg-adguard.net/ and download the $arch package (.appx or .msixbundle) for each product:",
               "   - HEVC Video Extensions: type ProductId, value 9NMZLZ57R3T7, ring Retail",
               "   - HEIF Image Extensions: type ProductId, value 9PMMSR1CGPWG, ring Retail",
               "2. Download the VCLibs dependency: https://aka.ms/Microsoft.VCLibs.$arch.14.00.Desktop.appx",
               "3. Save all downloaded files in: $folder",
               "4. Re-run the winget configure command."
-            ) -join [Environment]::NewLine)
+            ) | Set-Content -Path $instructions
+            Start-Process notepad.exe $instructions
+            Start-Process explorer.exe $folder
+            throw "No package files in $folder. Follow the instructions in the Notepad window ($instructions), then re-run."
           }
           $deps = @($files | Where-Object { $_.Name -notmatch 'HEVCVideoExtension|HEIFImageExtension' -and $_.Name -match "_(${arch}|neutral)_" })
           foreach ($name in 'Microsoft.HEVCVideoExtension', 'Microsoft.HEIFImageExtension') {
