@@ -126,26 +126,21 @@ properties:
           $ErrorActionPreference = 'Stop'
           $folder = Join-Path $env:USERPROFILE 'Downloads\HEIC-Extensions'
           $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
-          $getFiles = {
-            @(Get-ChildItem -Path $folder -File -ErrorAction SilentlyContinue |
-              Where-Object { $_.Extension -match '^\.(appx|appxbundle|msix|msixbundle)$' })
-          }
-          $files = & $getFiles
+          $files = @(Get-ChildItem -Path $folder -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Extension -match '^\.(appx|appxbundle|msix|msixbundle)$' })
           if (-not $files) {
+            # winget configure shows only the exception text (no Write-Host or prompts), so the instructions go here.
             New-Item -ItemType Directory -Path $folder -Force | Out-Null
-            Write-Host ''
-            Write-Host '=== Manual download required ==='
-            Write-Host "1. Open each URL below in a browser and download the $arch package (.appx or .msixbundle):"
-            Write-Host '   HEVC Video Extensions: https://store.rg-adguard.net/  (type: ProductId, value: 9NMZLZ57R3T7, ring: Retail)'
-            Write-Host '   HEIF Image Extensions: https://store.rg-adguard.net/  (type: ProductId, value: 9PMMSR1CGPWG, ring: Retail)'
-            Write-Host "   VCLibs dependency:     https://aka.ms/Microsoft.VCLibs.$arch.14.00.Desktop.appx"
-            Write-Host "2. Save all downloaded files in: $folder"
-            Write-Host '3. Come back here and press Enter to continue (Ctrl+C to cancel).'
             Start-Process explorer.exe $folder
-            try { Read-Host 'Press Enter when the files are in place' | Out-Null }
-            catch { throw "Non-interactive session. Place the files in $folder and re-run." }
-            $files = & $getFiles
-            if (-not $files) { throw "No package files found in $folder." }
+            throw ((
+              "MANUAL DOWNLOAD REQUIRED. No package files found in: $folder",
+              "1. In a browser, open https://store.rg-adguard.net/ and download the $arch package (.appx or .msixbundle) for each product:",
+              "   - HEVC Video Extensions: type ProductId, value 9NMZLZ57R3T7, ring Retail",
+              "   - HEIF Image Extensions: type ProductId, value 9PMMSR1CGPWG, ring Retail",
+              "2. Download the VCLibs dependency: https://aka.ms/Microsoft.VCLibs.$arch.14.00.Desktop.appx",
+              "3. Save all downloaded files in: $folder",
+              "4. Re-run the winget configure command."
+            ) -join [Environment]::NewLine)
           }
           $deps = @($files | Where-Object { $_.Name -notmatch 'HEVCVideoExtension|HEIFImageExtension' -and $_.Name -match "_(${arch}|neutral)_" })
           foreach ($name in 'Microsoft.HEVCVideoExtension', 'Microsoft.HEIFImageExtension') {
