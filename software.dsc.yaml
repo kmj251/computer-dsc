@@ -111,9 +111,9 @@ properties:
         uselatest: true
         ensure: Present
     - resource: PSDscResources/Script
-      id: "hevc-video-extensions"
+      id: "hevc-video-extensions-from-device-manufacturer"
       directives:
-        description: Install HEVC Video and HEIF Image Extensions from local files in Downloads\HEIC-Extensions
+        description: Install HEVC Video Extensions from Device Manufacturer and HEIF Image Extensions from local files in Downloads\HEIC-Extensions
         allowPrerelease: true
       settings:
         GetScript: |
@@ -136,7 +136,7 @@ properties:
               "MANUAL DOWNLOAD REQUIRED",
               "",
               "1. In a browser, open https://store.rg-adguard.net/ and download the $arch package (.appx or .msixbundle) for each product:",
-              "   - HEVC Video Extensions: type ProductId, value 9n4wgh0z6vhq, ring Retail",
+              "   - HEVC Video Extensions from Device Manufacturer: type ProductId, value 9n4wgh0z6vhq, ring Retail",
               "   - HEIF Image Extensions: type ProductId, value 9PMMSR1CGPWG, ring Retail",
               "2. Download the VCLibs dependency: https://aka.ms/Microsoft.VCLibs.$arch.14.00.Desktop.appx",
               "3. Save all downloaded files in: $folder",

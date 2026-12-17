@@ -97,6 +97,6 @@ def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]
         for r in resources(ROOT / "software.dsc.yaml")
-        if r.get("id") == "hevc-video-extensions"
+        if r.get("id") == "hevc-video-extensions-from-device-manufacturer"
     )
-    assert "HEVC Video Extensions: type ProductId, value 9n4wgh0z6vhq" in script
+    assert "HEVC Video Extensions from Device Manufacturer: type ProductId, value 9n4wgh0z6vhq" in script
