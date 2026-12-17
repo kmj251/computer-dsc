@@ -46,30 +46,6 @@ properties:
         Force: true
         Ensure: Present
     - resource: PSDscResources/Registry
-      id: DesktopIconSpacingHorizontal
-      directives:
-        description: Default horizontal spacing between desktop icons
-        allowPrerelease: true
-      settings:
-        Key: HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics
-        ValueName: IconSpacing
-        ValueData: "-1125"
-        ValueType: String
-        Force: true
-        Ensure: Present
-    - resource: PSDscResources/Registry
-      id: DesktopIconSpacingVertical
-      directives:
-        description: Default vertical spacing between desktop icons
-        allowPrerelease: true
-      settings:
-        Key: HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics
-        ValueName: IconVerticalSpacing
-        ValueData: "-1125"
-        ValueType: String
-        Force: true
-        Ensure: Present
-    - resource: PSDscResources/Registry
       id: DesktopIconThisPC
       directives:
         description: Show This PC icon on desktop
@@ -123,8 +99,6 @@ properties:
         - DesktopSmallIcons
         - DesktopAutoArrange
         - DesktopSortByName
-        - DesktopIconSpacingHorizontal
-        - DesktopIconSpacingVertical
         - DesktopHideAllIcons
       directives:
         description: Restart Explorer to apply desktop changes
