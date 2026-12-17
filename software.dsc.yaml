@@ -113,19 +113,33 @@ properties:
     - resource: PSDscResources/Script
       id: "hevc-video-extensions"
       directives:
-        description: Download and install HEVC Video Extensions
+        description: Download and install HEVC Video and HEIF Image Extensions
         allowPrerelease: true
       settings:
         GetScript: |
           return @{ Result = (@(Get-AppxPackage -Name Microsoft.HEVCVideoExtension*).Count -gt 0) }
         TestScript: |
-          return (@(Get-AppxPackage -Name Microsoft.HEVCVideoExtension*).Count -gt 0)
+          return (@(Get-AppxPackage -Name Microsoft.HEVCVideoExtension*).Count -gt 0) -and (@(Get-AppxPackage -Name Microsoft.HEIFImageExtension).Count -gt 0)
         SetScript: |
-          $url = "http://tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/31d731be-1d08-4327-b74f-cfcfcea43d6e?P1=1767978653&P2=404&P3=2&P4=I%2f2TRsU1ZXQY8NCoy4bNcev9EfbVjP3h9rdGtmSfMle8gg1j0mfok2BxF0XpUHXS%2fqn%2bZnfE45cCAMM4ka5QDw%3d%3d"
-          $output = "$env:TEMP\HEVCVideoExtensions.appx"
-          Write-Host "Downloading HEVC Video Extensions..."
-          Invoke-WebRequest -Uri $url -OutFile $output -UseBasicParsing
-          Write-Host "Installing HEVC Video Extensions..."
-          Add-AppxPackage -Path $output
-          Remove-Item $output -Force
-
+          # Store CDN links are signed and expire, so resolve a fresh one at install time.
+          $ErrorActionPreference = 'Stop'
+          $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+          $packages = @(
+            @{ Name = 'Microsoft.HEVCVideoExtension'; ProductId = '9NMZLZ57R3T7' },
+            @{ Name = 'Microsoft.HEIFImageExtension'; ProductId = '9PMMSR1CGPWG' }
+          )
+          foreach ($pkg in $packages) {
+            if (Get-AppxPackage -Name "$($pkg.Name)*") { continue }
+            Write-Host "Resolving download link for $($pkg.Name)..."
+            $html = (Invoke-WebRequest -Uri 'https://store.rg-adguard.net/api/GetFiles' -Method Post -UseBasicParsing `
+              -Body @{ type = 'ProductId'; url = $pkg.ProductId; ring = 'RP'; lang = 'en-US' }).Content
+            $pattern = "href=""(https://[^""]+)""[^>]*>($([regex]::Escape($pkg.Name))[^<]*_${arch}_[^<]*\.(appx|appxbundle|msix|msixbundle))<"
+            $match = [regex]::Matches($html, $pattern) | Select-Object -First 1
+            if (-not $match) { throw "No $arch package link found for $($pkg.Name)" }
+            $output = Join-Path $env:TEMP $match.Groups[2].Value
+            Write-Host "Downloading $($match.Groups[2].Value)..."
+            Invoke-WebRequest -Uri $match.Groups[1].Value -OutFile $output -UseBasicParsing
+            Write-Host "Installing $($pkg.Name)..."
+            Add-AppxPackage -Path $output
+            Remove-Item $output -Force
+          }
