@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+properties:
+  assertions:
+    - resource: Microsoft.Windows.Developer/OsVersion
+      directives:
+        description: Verify min OS version requirement
+        allowPrerelease: true
+      settings:
+        MinVersion: '10.0.26200.10248'
+  configurationVersion: 0.2.0
+  resources:
+    # Persistent user-priority overrides for feature IDs 61161304 and 58381341.
+    # Registry subkeys use encoded IDs, not the IDs accepted by ViVeTool.
+    - resource: PSDscResources/Registry
+      id: SearchBundleEnabled
+      directives:
+        description: Enable the December update feature bundle
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\2953950350
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: SearchBundleOptions
+      directives:
+        description: Set feature bundle override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\2953950350
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ModernSearchEnabled
+      directives:
+        description: Enable the new WinUI taskbar Search
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1002834574
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ModernSearchOptions
+      directives:
+        description: Set new Search override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1002834574
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
