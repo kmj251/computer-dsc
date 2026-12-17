@@ -38,6 +38,24 @@ properties:
         source: winget
         uselatest: true
     - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: "GitHubCopilotApp"
+      directives:
+        description: Install GitHub Copilot App
+        allowPrerelease: true
+      settings:
+        id: GitHub.CopilotApp
+        source: winget
+        uselatest: true
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: "GitHubCopilotCLI"
+      directives:
+        description: Install GitHub Copilot CLI
+        allowPrerelease: true
+      settings:
+        id: GitHub.Copilot
+        source: winget
+        uselatest: true
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: "terminal"
       directives:
         description: Install Windows Terminal
