@@ -48,7 +48,7 @@ properties:
     - resource: PSDscResources/Registry
       id: DesktopIconSpacingHorizontal
       directives:
-        description: Reduce horizontal spacing between desktop icons
+        description: Default horizontal spacing between desktop icons
         allowPrerelease: true
       settings:
         Key: HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics
@@ -60,7 +60,7 @@ properties:
     - resource: PSDscResources/Registry
       id: DesktopIconSpacingVertical
       directives:
-        description: Reduce vertical spacing between desktop icons
+        description: Default vertical spacing between desktop icons
         allowPrerelease: true
       settings:
         Key: HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics
