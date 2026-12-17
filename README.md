@@ -7,6 +7,7 @@ Windows configuration files using DSC (Desired State Configuration).
 - **ui-theme.dsc.yaml** - Dark mode settings
 - **taskbar.dsc.yaml** - Taskbar configuration and icon size
 - **start-menu.dsc.yaml** - Start menu settings and forced enablement of the new size and section controls (Windows 11 build 26200.9278 or newer)
+- **search.dsc.yaml** - Forced enablement of the new WinUI taskbar Search (Windows 11 build 26200.10248 or newer)
 - **desktop.dsc.yaml** - Desktop icon settings and layout
 - **explorer.dsc.yaml** - Windows Explorer settings
 - **software.dsc.yaml** - Software installation via WinGet, including the GitHub Copilot app and CLI
@@ -32,6 +33,7 @@ irm https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/apply-
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/ui-theme.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/taskbar.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/start-menu.dsc.yaml --accept-configuration-agreements
+winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/search.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/desktop.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/explorer.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/software.dsc.yaml --accept-configuration-agreements
@@ -80,3 +82,18 @@ PowerShell and restart:
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\940684430' -Recurse -ErrorAction Stop
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\3539182222' -Recurse -ErrorAction Stop
 ```
+
+### New taskbar Search
+
+`search.dsc.yaml` and the legacy `configuration.dsc.yaml` require Windows 11
+build **26200.10248 or newer** (25H2) or 26300.10248 (26H2). They persistently
+enable feature IDs **58381341** (new WinUI Search) and **61161304** (December
+update feature bundle, which may enable other features), corresponding to
+`vivetool /enable /id:58381341,61161304`. See the
+[instructions](https://www.windowslatest.com/2026/12/14/windows-11s-modern-taskbar-search-released-how-to-enable-it-right-now/).
+
+As with the Start menu controls, DSC writes the registry overrides directly
+(encoded IDs `1002834574` and `2953950350`), so ViVeTool is not needed, but a
+**Windows restart** is required. To revert, remove the `SearchBundle*` /
+`ModernSearch*` resources, then delete those two override subkeys under
+`HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\`.

@@ -10,6 +10,7 @@ $configs = @(
     "ui-theme.dsc.yaml",
     "taskbar.dsc.yaml",
     "start-menu.dsc.yaml",
+    "search.dsc.yaml",
     "desktop.dsc.yaml",
     "explorer.dsc.yaml"
 )
