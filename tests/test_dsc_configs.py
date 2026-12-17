@@ -1,0 +1,93 @@
+"""Static validation of the DSC configuration files and apply script."""
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIGS = sorted(ROOT.glob("*.dsc.yaml"))
+SCHEMA_HEADER = "# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2"
+REGISTRY_TYPES = {"String", "Binary", "DWord", "QWord", "MultiString", "ExpandString"}
+BUILD_RE = re.compile(r"^\d+\.\d+\.\d+(\.\d+)?$")
+
+
+def load(path):
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def resources(path):
+    return load(path)["properties"]["resources"]
+
+
+def test_configs_found():
+    assert CONFIGS, "no *.dsc.yaml files found"
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=lambda p: p.name)
+class TestConfig:
+    def test_schema_header(self, path):
+        assert path.read_text(encoding="utf-8").strip().splitlines()[0] == SCHEMA_HEADER
+
+    def test_structure(self, path):
+        props = load(path)["properties"]
+        assert props["configurationVersion"] == "0.2.0"
+        assert isinstance(props["resources"], list) and props["resources"]
+
+    def test_assertions_valid(self, path):
+        for a in load(path)["properties"].get("assertions", []):
+            assert a["resource"] == "Microsoft.Windows.Developer/OsVersion"
+            assert BUILD_RE.match(str(a["settings"]["MinVersion"]))
+
+    def test_resources_well_formed(self, path):
+        for r in resources(path):
+            assert "/" in r["resource"], r
+            assert r.get("directives", {}).get("description"), r
+            assert isinstance(r.get("settings"), dict), r
+
+    def test_ids_unique_and_dependencies_exist(self, path):
+        ids = [r["id"] for r in resources(path) if "id" in r]
+        assert len(ids) == len(set(ids)), "duplicate resource ids"
+        for r in resources(path):
+            for dep in r.get("dependsOn", []):
+                assert dep in ids, f"{r.get('id')} depends on unknown id {dep}"
+
+    def test_registry_resources(self, path):
+        for r in resources(path):
+            if r["resource"] != "PSDscResources/Registry":
+                continue
+            s = r["settings"]
+            assert s["Key"].startswith(("HKEY_LOCAL_MACHINE\\", "HKEY_CURRENT_USER\\"))
+            assert s["ValueType"] in REGISTRY_TYPES
+            assert s["Ensure"] in {"Present", "Absent"}
+            if s["ValueType"] == "DWord":
+                assert isinstance(s["ValueData"], int) and 0 <= s["ValueData"] <= 0xFFFFFFFF
+            if s["ValueType"] == "Binary":
+                data = str(s["ValueData"])
+                assert re.fullmatch(r"([0-9a-fA-F]{2})+", data), "Binary data must be even-length hex"
+
+    def test_winget_packages(self, path):
+        for r in resources(path):
+            if r["resource"] == "Microsoft.WinGet.DSC/WinGetPackage":
+                assert r["settings"]["id"] and r["settings"]["source"]
+
+    def test_script_resources(self, path):
+        for r in resources(path):
+            if r["resource"] == "PSDscResources/Script":
+                for k in ("GetScript", "TestScript", "SetScript"):
+                    assert r["settings"].get(k), f"{k} missing"
+
+
+def test_apply_script_references_existing_configs():
+    script = (ROOT / "apply-config.ps1").read_text(encoding="utf-8")
+    referenced = set(re.findall(r'"([\w-]+\.dsc\.yaml)"', script))
+    assert referenced
+    for name in referenced:
+        assert (ROOT / name).exists(), f"{name} referenced but missing"
+
+
+def test_apply_script_covers_all_configs():
+    script = (ROOT / "apply-config.ps1").read_text(encoding="utf-8")
+    referenced = set(re.findall(r'"([\w-]+\.dsc\.yaml)"', script))
+    missing = {p.name for p in CONFIGS} - referenced - {"configuration.dsc.yaml"}
+    assert not missing, f"configs not applied by apply-config.ps1: {missing}"
