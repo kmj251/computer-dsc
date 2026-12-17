@@ -85,21 +85,21 @@ properties:
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: "kubectl"
       directives:
-        description: Install kubectl
+        description: Ensure kubectl is not installed
         allowPrerelease: true
       settings:
         id: Kubernetes.kubectl
         source: winget
-        uselatest: true
+        ensure: Absent
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: "OpenLens"
       directives:
-        description: Install OpenLens
+        description: Ensure OpenLens is not installed
         allowPrerelease: true
       settings:
         id: MuhammedKalkan.OpenLens
         source: winget
-        uselatest: true
+        ensure: Absent
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: "GoogleChrome"
       directives:
