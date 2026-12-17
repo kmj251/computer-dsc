@@ -6,7 +6,7 @@ properties:
         description: Verify min OS version requirement
         allowPrerelease: true
       settings:
-        MinVersion: '10.0.26200.9278'
+        MinVersion: '10.0.26200'
   configurationVersion: 0.2.0
   resources:
     - resource: Microsoft.Windows.Developer/EnableDarkMode
@@ -41,18 +41,6 @@ properties:
         Force: true
         Ensure: Present
     - resource: PSDscResources/Registry
-      id: StartMenuSmall
-      directives:
-        description: Keep the Start menu small
-        allowPrerelease: true
-      settings:
-        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start
-        ValueName: StartMenuSize
-        ValueData: 1
-        ValueType: DWord
-        Force: true
-        Ensure: Present
-    - resource: PSDscResources/Registry
       id: TaskbarSmallIconsAlways
       directives:
         description: Show smaller Taskbar icons always
@@ -61,6 +49,18 @@ properties:
         Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
         ValueName: IconSizePreference
         ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: TaskbarSizeSmall
+      directives:
+        description: Set Taskbar size to Small (Settings > Personalization > Taskbar)
+        allowPrerelease: true
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: TaskbarSize
+        ValueData: 1
         ValueType: DWord
         Force: true
         Ensure: Present
