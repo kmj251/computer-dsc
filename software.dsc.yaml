@@ -113,7 +113,7 @@ properties:
     - resource: PSDscResources/Script
       id: "hevc-video-extensions"
       directives:
-        description: Download and install HEVC Video and HEIF Image Extensions
+        description: Install HEVC Video and HEIF Image Extensions from local files in Downloads\HEIC-Extensions
         allowPrerelease: true
       settings:
         GetScript: |
@@ -121,25 +121,37 @@ properties:
         TestScript: |
           return (@(Get-AppxPackage -Name Microsoft.HEVCVideoExtension*).Count -gt 0) -and (@(Get-AppxPackage -Name Microsoft.HEIFImageExtension).Count -gt 0)
         SetScript: |
-          # Store CDN links are signed and expire, so resolve a fresh one at install time.
+          # Store packages can't be fetched by script (links expire, lookup sites block bots).
+          # Download the .appx/.msixbundle files manually into this folder; dependencies go in the same folder.
           $ErrorActionPreference = 'Stop'
+          $folder = Join-Path $env:USERPROFILE 'Downloads\HEIC-Extensions'
           $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
-          $packages = @(
-            @{ Name = 'Microsoft.HEVCVideoExtension'; ProductId = '9NMZLZ57R3T7' },
-            @{ Name = 'Microsoft.HEIFImageExtension'; ProductId = '9PMMSR1CGPWG' }
-          )
-          foreach ($pkg in $packages) {
-            if (Get-AppxPackage -Name "$($pkg.Name)*") { continue }
-            Write-Host "Resolving download link for $($pkg.Name)..."
-            $html = (Invoke-WebRequest -Uri 'https://store.rg-adguard.net/api/GetFiles' -Method Post -UseBasicParsing `
-              -Body @{ type = 'ProductId'; url = $pkg.ProductId; ring = 'RP'; lang = 'en-US' }).Content
-            $pattern = "href=""(https://[^""]+)""[^>]*>($([regex]::Escape($pkg.Name))[^<]*_${arch}_[^<]*\.(appx|appxbundle|msix|msixbundle))<"
-            $match = [regex]::Matches($html, $pattern) | Select-Object -First 1
-            if (-not $match) { throw "No $arch package link found for $($pkg.Name)" }
-            $output = Join-Path $env:TEMP $match.Groups[2].Value
-            Write-Host "Downloading $($match.Groups[2].Value)..."
-            Invoke-WebRequest -Uri $match.Groups[1].Value -OutFile $output -UseBasicParsing
+          $getFiles = {
+            @(Get-ChildItem -Path $folder -File -ErrorAction SilentlyContinue |
+              Where-Object { $_.Extension -match '^\.(appx|appxbundle|msix|msixbundle)$' })
+          }
+          $files = & $getFiles
+          if (-not $files) {
+            New-Item -ItemType Directory -Path $folder -Force | Out-Null
+            Write-Host ''
+            Write-Host '=== Manual download required ==='
+            Write-Host "1. Open each URL below in a browser and download the $arch package (.appx or .msixbundle):"
+            Write-Host '   HEVC Video Extensions: https://store.rg-adguard.net/  (type: ProductId, value: 9NMZLZ57R3T7, ring: Retail)'
+            Write-Host '   HEIF Image Extensions: https://store.rg-adguard.net/  (type: ProductId, value: 9PMMSR1CGPWG, ring: Retail)'
+            Write-Host "   VCLibs dependency:     https://aka.ms/Microsoft.VCLibs.$arch.14.00.Desktop.appx"
+            Write-Host "2. Save all downloaded files in: $folder"
+            Write-Host '3. Come back here and press Enter to continue (Ctrl+C to cancel).'
+            Start-Process explorer.exe $folder
+            try { Read-Host 'Press Enter when the files are in place' | Out-Null }
+            catch { throw "Non-interactive session. Place the files in $folder and re-run." }
+            $files = & $getFiles
+            if (-not $files) { throw "No package files found in $folder." }
+          }
+          $deps = @($files | Where-Object { $_.Name -notmatch 'HEVCVideoExtension|HEIFImageExtension' -and $_.Name -match "_(${arch}|neutral)_" })
+          foreach ($name in 'Microsoft.HEVCVideoExtension', 'Microsoft.HEIFImageExtension') {
+            if (Get-AppxPackage -Name "$name*") { continue }
+            $pkg = $files | Where-Object { $_.Name -like "$name*" -and $_.Name -match "_(${arch}|neutral)_" } | Select-Object -First 1
+            if (-not $pkg) { throw "No $arch package for $name found in $folder" }
             Write-Host "Installing $($pkg.Name)..."
-            Add-AppxPackage -Path $output
-            Remove-Item $output -Force
+            Add-AppxPackage -Path $pkg.FullName -DependencyPath $deps.FullName
           }
