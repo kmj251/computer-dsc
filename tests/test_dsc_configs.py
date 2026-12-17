@@ -91,3 +91,12 @@ def test_apply_script_covers_all_configs():
     referenced = set(re.findall(r'"([\w-]+\.dsc\.yaml)"', script))
     missing = {p.name for p in CONFIGS} - referenced - {"configuration.dsc.yaml"}
     assert not missing, f"configs not applied by apply-config.ps1: {missing}"
+
+
+def test_hevc_download_instructions_use_current_product_id():
+    script = next(
+        r["settings"]["SetScript"]
+        for r in resources(ROOT / "software.dsc.yaml")
+        if r.get("id") == "hevc-video-extensions"
+    )
+    assert "HEVC Video Extensions: type ProductId, value 9n4wgh0z6vhq" in script
