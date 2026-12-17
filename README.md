@@ -7,7 +7,7 @@ Windows configuration files using DSC (Desired State Configuration).
 - **ui-theme.dsc.yaml** - Dark mode settings
 - **taskbar.dsc.yaml** - Taskbar configuration and icon size
 - **start-menu.dsc.yaml** - Start menu settings
-- **desktop.dsc.yaml** - Desktop icon settings, spacing, and layout
+- **desktop.dsc.yaml** - Desktop icon settings and layout
 - **explorer.dsc.yaml** - Windows Explorer settings
 - **software.dsc.yaml** - Software installation via WinGet, including the GitHub Copilot app and CLI
 
