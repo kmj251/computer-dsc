@@ -155,6 +155,27 @@ def test_customizable_context_menu_overrides(filename):
     assert tuple(map(int, minimum.split("."))) >= (10, 0, 26200, 9818)
 
 
+@pytest.mark.parametrize("filename", ["explorer.dsc.yaml", "configuration.dsc.yaml"])
+def test_explorer_full_path_titlebar(filename):
+    matches = [
+        r for r in resources(ROOT / filename) if r.get("id") == "FullPathTitlebar"
+    ]
+    assert len(matches) == 1
+    resource = matches[0]
+    assert resource["resource"] == "PSDscResources/Registry"
+    assert resource["settings"] == {
+        "Key": (
+            "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion"
+            "\\Explorer\\CabinetState"
+        ),
+        "ValueName": "FullPath",
+        "ValueData": 1,
+        "ValueType": "DWord",
+        "Force": True,
+        "Ensure": "Present",
+    }
+
+
 def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]
