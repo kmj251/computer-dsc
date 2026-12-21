@@ -121,6 +121,10 @@ Windows 11 context menu customization experience. The standalone Explorer
 configuration requires build **26200.9818 or newer**; the legacy configuration
 retains its higher minimum build requirement for the new Search.
 
+Both configurations also enable File Explorer's **Compact View**, including
+the left navigation pane, by setting `UseCompactMode` to `1` for the current
+user.
+
 DSC persistently enables feature IDs **60813048**, **49453572**, and **61934903**,
 including the additional flags needed on some builds, as described in the
 [enablement instructions](https://pureinfotech.com/enable-customizable-context-menu-windows-11/).
