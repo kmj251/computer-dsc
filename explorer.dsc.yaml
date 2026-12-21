@@ -83,6 +83,18 @@ properties:
         ValueType: DWord
         Force: true
         Ensure: Present
+    - resource: PSDscResources/Registry
+      id: UserProfileNavigationPane
+      directives:
+        description: Show the user profile folder in the Explorer navigation pane
+        allowPrerelease: true
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Classes\CLSID\{59031a47-3f72-44a7-89c5-5595fe6b30ee}
+        ValueName: System.IsPinnedToNameSpaceTree
+        ValueData: 1
+        ValueType: DWord
+        Force: true
+        Ensure: Present
     - resource: Microsoft.Windows.Developer/WindowsExplorer
       directives:
         description: Modify Windows Explorer settings

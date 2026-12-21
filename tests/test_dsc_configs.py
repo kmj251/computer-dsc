@@ -155,6 +155,27 @@ def test_customizable_context_menu_overrides(filename):
     assert tuple(map(int, minimum.split("."))) >= (10, 0, 26200, 9818)
 
 
+@pytest.mark.parametrize("filename", ["explorer.dsc.yaml", "configuration.dsc.yaml"])
+def test_user_profile_is_pinned_to_explorer_navigation_pane(filename):
+    matches = [
+        r for r in resources(ROOT / filename)
+        if r.get("id") == "UserProfileNavigationPane"
+    ]
+    assert len(matches) == 1
+    assert matches[0]["resource"] == "PSDscResources/Registry"
+    assert matches[0]["settings"] == {
+        "Key": (
+            "HKEY_CURRENT_USER\\Software\\Classes\\CLSID"
+            "\\{59031a47-3f72-44a7-89c5-5595fe6b30ee}"
+        ),
+        "ValueName": "System.IsPinnedToNameSpaceTree",
+        "ValueData": 1,
+        "ValueType": "DWord",
+        "Force": True,
+        "Ensure": "Present",
+    }
+
+
 def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]

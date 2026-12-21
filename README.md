@@ -99,6 +99,26 @@ configuration you continue applying.
 To stop forcing the section settings, remove the `StartMenuAllAppsViewMode` and
 `StartMenuShow*` resources as well.
 
+### User profile in the File Explorer navigation pane
+
+`explorer.dsc.yaml` and the legacy `configuration.dsc.yaml` pin the current
+user's profile folder to the left navigation pane. This adds only the profile
+folder; it does not enable **Show all folders**.
+
+Apply the standalone Explorer configuration from an administrator PowerShell:
+
+```powershell
+winget configure --file .\explorer.dsc.yaml --accept-configuration-agreements
+```
+
+Explorer is restarted by the configuration. To undo this setting, remove the
+`UserProfileNavigationPane` resource from any configuration you continue applying,
+then remove its per-user registry value and restart Explorer:
+
+```powershell
+Remove-ItemProperty -LiteralPath 'HKCU:\Software\Classes\CLSID\{59031a47-3f72-44a7-89c5-5595fe6b30ee}' -Name 'System.IsPinnedToNameSpaceTree' -ErrorAction Stop
+```
+
 ### New taskbar Search
 
 `search.dsc.yaml` and the legacy `configuration.dsc.yaml` require Windows 11
