@@ -83,7 +83,7 @@ After restarting, open **Settings > Personalization > Start** and confirm the
 Small size is selected, the Pinned and All Apps sections are shown, and the
 Recent section and frequent list are hidden. These are undocumented Windows
 feature overrides, not a supported policy; future updates may change or ignore
- them.
+them.
 
 To return these two flags to Windows-managed rollout behavior, first remove the
 four `StartMenuRollout*` / `StartMenuCustomization*` resources from any configuration
@@ -142,7 +142,7 @@ configuration requires build **26200.9818 or newer**; the legacy configuration
 retains its higher minimum build requirement for the new Search.
 
 Both configurations also enable File Explorer's **Compact View**, including
- the left navigation pane, by setting `UseCompactMode` to `1` for the current
+the left navigation pane, by setting `UseCompactMode` to `1` for the current
 user.
 
 DSC persistently enables feature IDs **60813048**, **49453572**, and **61934903**,
