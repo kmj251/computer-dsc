@@ -66,6 +66,12 @@ FeatureManagement registry overrides, using encoded feature IDs
 Each override sets DWORD `EnabledState` to `2` and `EnabledStateOptions` to `0`.
 Unlike ViVeTool's runtime update, these registry changes require a **Windows
 restart**; the configuration does not restart the PC automatically.
+The configuration also sets the current user's
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Start\StartMenuSize` DWORD to
+`1`, which forces the Start menu size to **Small**.
+It also sets `AllAppsViewMode=2`, `ShowRecentSection=0`,
+`ShowPinnedSection=1`, `ShowFrequentList=0`, and `ShowAllAppsSection=1` as
+DWORD values under the same key.
 
 To apply the local changes, run in an administrator PowerShell:
 
@@ -74,10 +80,10 @@ winget configure --file .\start-menu.dsc.yaml --accept-configuration-agreements
 ```
 
 After restarting, open **Settings > Personalization > Start** and confirm the
-Small/Large size options and Pinned, Recent, and All section toggles are present.
-The configuration enables the controls without choosing a size or hiding sections.
-These are undocumented Windows feature overrides, not a supported policy;
-future updates may change or ignore them.
+Small size is selected, the Pinned and All Apps sections are shown, and the
+Recent section and frequent list are hidden. These are undocumented Windows
+feature overrides, not a supported policy; future updates may change or ignore
+them.
 
 To return these two flags to Windows-managed rollout behavior, first remove the
 four `StartMenuRollout*` / `StartMenuCustomization*` resources from any configuration
@@ -88,6 +94,10 @@ PowerShell and restart:
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\940684430' -Recurse -ErrorAction Stop
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\3539182222' -Recurse -ErrorAction Stop
 ```
+To stop forcing the size, also remove the `StartMenuSizeSmall` resource from any
+configuration you continue applying.
+To stop forcing the section settings, remove the `StartMenuAllAppsViewMode` and
+`StartMenuShow*` resources as well.
 
 ### New taskbar Search
 

@@ -93,6 +93,39 @@ def test_apply_script_covers_all_configs():
     assert not missing, f"configs not applied by apply-config.ps1: {missing}"
 
 
+@pytest.mark.parametrize("filename", ["start-menu.dsc.yaml", "configuration.dsc.yaml"])
+def test_start_menu_size_is_forced_small(filename):
+    matches = [
+        r for r in resources(ROOT / filename) if r.get("id") == "StartMenuSizeSmall"
+    ]
+    assert len(matches) == 1
+    settings = matches[0]["settings"]
+    assert settings["Key"] == (
+        "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Start"
+    )
+    assert settings["ValueName"] == "StartMenuSize"
+    assert settings["ValueType"] == "DWord"
+    assert settings["ValueData"] == 1
+
+
+@pytest.mark.parametrize("filename", ["start-menu.dsc.yaml", "configuration.dsc.yaml"])
+def test_start_menu_sections_are_configured(filename):
+    expected = {
+        "AllAppsViewMode": 2,
+        "ShowRecentSection": 0,
+        "ShowPinnedSection": 1,
+        "ShowFrequentList": 0,
+        "ShowAllAppsSection": 1,
+    }
+    configured = {
+        r["settings"]["ValueName"]: r["settings"]["ValueData"]
+        for r in resources(ROOT / filename)
+        if r.get("id", "").startswith("StartMenuShow")
+        or r.get("id") == "StartMenuAllAppsViewMode"
+    }
+    assert configured == expected
+
+
 def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]
