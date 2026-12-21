@@ -29,7 +29,9 @@ irm https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/apply-
 ```
 
 ### Individual configurations
+`winget configure` may be disabled on a new PC; the script enables it automatically. When running commands manually, enable it first:
 ```powershell
+winget configure --enable
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/ui-theme.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/taskbar.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/start-menu.dsc.yaml --accept-configuration-agreements
