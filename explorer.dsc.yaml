@@ -6,9 +6,83 @@ properties:
         description: Verify min OS version requirement
         allowPrerelease: true
       settings:
-        MinVersion: '10.0.26200'
+        MinVersion: '10.0.26200.9818'
   configurationVersion: 0.2.0
   resources:
+    # Persistent user-priority overrides for feature IDs 60813048, 49453572, and 61934903.
+    # Registry subkeys use encoded IDs, not the IDs accepted by ViVeTool.
+    - resource: PSDscResources/Registry
+      id: ContextMenuCustomizationEnabled
+      directives:
+        description: Enable the customizable Windows 11 context menu
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4055089295
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ContextMenuCustomizationOptions
+      directives:
+        description: Set context menu customization override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4055089295
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ContextMenuPrerequisiteEnabled
+      directives:
+        description: Enable the context menu prerequisite feature
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\156965516
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ContextMenuPrerequisiteOptions
+      directives:
+        description: Set context menu prerequisite override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\156965516
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ContextMenuRolloutEnabled
+      directives:
+        description: Enable the additional context menu rollout feature
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1853201550
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: ContextMenuRolloutOptions
+      directives:
+        description: Set context menu rollout override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1853201550
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
     - resource: Microsoft.Windows.Developer/WindowsExplorer
       directives:
         description: Modify Windows Explorer settings

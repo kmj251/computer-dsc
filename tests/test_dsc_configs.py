@@ -126,6 +126,35 @@ def test_start_menu_sections_are_configured(filename):
     assert configured == expected
 
 
+@pytest.mark.parametrize("filename", ["explorer.dsc.yaml", "configuration.dsc.yaml"])
+def test_customizable_context_menu_overrides(filename):
+    overrides = [
+        r for r in resources(ROOT / filename)
+        if r.get("id", "").startswith("ContextMenu")
+    ]
+    prefix = (
+        "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control"
+        "\\FeatureManagement\\Overrides\\8\\"
+    )
+    expected = {
+        (prefix + encoded_id, name): value
+        for encoded_id in ("4055089295", "156965516", "1853201550")
+        for name, value in (("EnabledState", 2), ("EnabledStateOptions", 0))
+    }
+    assert len(overrides) == len(expected)
+    assert {
+        (r["settings"]["Key"], r["settings"]["ValueName"]): r["settings"]["ValueData"]
+        for r in overrides
+    } == expected
+    for r in overrides:
+        assert r["resource"] == "PSDscResources/Registry"
+        assert r["settings"]["ValueType"] == "DWord"
+        assert r["settings"]["Ensure"] == "Present"
+        assert r["settings"]["Force"] is True
+    minimum = load(ROOT / filename)["properties"]["assertions"][0]["settings"]["MinVersion"]
+    assert tuple(map(int, minimum.split("."))) >= (10, 0, 26200, 9818)
+
+
 def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]
