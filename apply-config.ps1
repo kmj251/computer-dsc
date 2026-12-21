@@ -38,16 +38,39 @@ if ($ready) {
     }
 }
 
-# Prerequisite PowerShell modules, installed from the PowerShell Gallery when missing
+# Prerequisite PowerShell provider and modules, installed when missing
 if ($ready) {
-    foreach ($module in @('Microsoft.WinGet.Client')) {
-        if (Get-Module -ListAvailable -Name $module) { continue }
-        Write-Host "Installing prerequisite module $module..." -ForegroundColor Cyan
-        try {
-            Install-Module -Name $module -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop
-        } catch {
-            Write-Host "Could not install ${module}: $($_.Exception.Message)" -ForegroundColor Yellow
+    try {
+        $nugetMinimumVersion = [version]'2.8.5.201'
+        $nugetProvider = Get-PackageProvider -Name NuGet -ListAvailable -ErrorAction SilentlyContinue |
+            Where-Object { [version]$_.Version -ge $nugetMinimumVersion } |
+            Select-Object -First 1
+        if (-not $nugetProvider) {
+            Write-Host "Installing the NuGet package provider..." -ForegroundColor Cyan
+            Install-PackageProvider -Name NuGet -MinimumVersion $nugetMinimumVersion -Scope CurrentUser -Force -Confirm:$false -ErrorAction Stop | Out-Null
         }
+
+        Import-PackageProvider -Name NuGet -MinimumVersion $nugetMinimumVersion -Force -ErrorAction Stop | Out-Null
+
+        $module = 'Microsoft.WinGet.Client'
+        if (-not (Get-Module -ListAvailable -Name $module)) {
+            Write-Host "Installing prerequisite module $module from PSGallery..." -ForegroundColor Cyan
+            $gallery = Get-PSRepository -Name PSGallery -ErrorAction Stop
+            $restoreGalleryPolicy = $gallery.InstallationPolicy -ne 'Trusted'
+            try {
+                if ($restoreGalleryPolicy) {
+                    Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction Stop
+                }
+                Install-Module -Name $module -Repository PSGallery -Scope CurrentUser -Force -AllowClobber -Confirm:$false -ErrorAction Stop
+            } finally {
+                if ($restoreGalleryPolicy) {
+                    Set-PSRepository -Name PSGallery -InstallationPolicy $gallery.InstallationPolicy -ErrorAction Stop
+                }
+            }
+        }
+    } catch {
+        Write-Host "Could not install PowerShell prerequisites: $($_.Exception.Message)" -ForegroundColor Red
+        $ready = $false
     }
 }
 
