@@ -9,7 +9,7 @@ Windows configuration files using DSC (Desired State Configuration).
 - **start-menu.dsc.yaml** - Start menu settings and forced enablement of the new size and section controls (Windows 11 build 26200.9278 or newer)
 - **search.dsc.yaml** - Forced enablement of the new WinUI taskbar Search (Windows 11 build 26200.10248 or newer)
 - **desktop.dsc.yaml** - Desktop icon settings and layout
-- **explorer.dsc.yaml** - Windows Explorer settings
+- **explorer.dsc.yaml** - Windows Explorer settings and customizable context menu (Windows 11 build 26200.9818 or newer)
 - **software.dsc.yaml** - Software installation via WinGet, including the GitHub Copilot app and CLI
 
 ## Usage
@@ -113,3 +113,40 @@ As with the Start menu controls, DSC writes the registry overrides directly
 **Windows restart** is required. To revert, remove the `SearchBundle*` /
 `ModernSearch*` resources, then delete those two override subkeys under
 `HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\`.
+
+### Customizable context menu
+
+`explorer.dsc.yaml` and the legacy `configuration.dsc.yaml` enable the new
+Windows 11 context menu customization experience. The standalone Explorer
+configuration requires build **26200.9818 or newer**; the legacy configuration
+retains its higher minimum build requirement for the new Search.
+
+DSC persistently enables feature IDs **60813048**, **49453572**, and **61934903**,
+including the additional flags needed on some builds, as described in the
+[enablement instructions](https://pureinfotech.com/enable-customizable-context-menu-windows-11/).
+Their encoded registry IDs are `4055089295`, `156965516`, and `1853201550`.
+Each override sets DWORD `EnabledState=2` and `EnabledStateOptions=0` under
+`HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\`.
+No ViVeTool download is needed.
+
+Run in an administrator PowerShell, then **restart Windows**:
+
+```powershell
+winget configure --file .\explorer.dsc.yaml --accept-configuration-agreements
+```
+
+After restarting, right-click a file or folder and select **Customize menu**,
+or open **Settings > Personalization > Context menu** to choose which commands
+and app extensions appear. Restarting Explorer alone is not sufficient for
+these persistent overrides. These are undocumented feature overrides, not a
+supported policy; availability may vary with Windows updates.
+
+To revert to Windows-managed rollout behavior, remove the six `ContextMenu*`
+resources from any configuration you continue applying, then run in an
+administrator PowerShell and restart:
+
+```powershell
+Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4055089295' -Recurse -ErrorAction Stop
+Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\156965516' -Recurse -ErrorAction Stop
+Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1853201550' -Recurse -ErrorAction Stop
+```
