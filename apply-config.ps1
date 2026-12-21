@@ -38,6 +38,19 @@ if ($ready) {
     }
 }
 
+# Prerequisite PowerShell modules, installed from the PowerShell Gallery when missing
+if ($ready) {
+    foreach ($module in @('Microsoft.WinGet.Client')) {
+        if (Get-Module -ListAvailable -Name $module) { continue }
+        Write-Host "Installing prerequisite module $module..." -ForegroundColor Cyan
+        try {
+            Install-Module -Name $module -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop
+        } catch {
+            Write-Host "Could not install ${module}: $($_.Exception.Message)" -ForegroundColor Yellow
+        }
+    }
+}
+
 # 'winget configure' is not always enabled on a new PC
 if ($ready) {
     Write-Host "Enabling 'winget configure'..." -ForegroundColor Cyan
