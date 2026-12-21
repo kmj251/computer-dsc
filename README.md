@@ -29,7 +29,13 @@ irm https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/apply-
 ```
 
 ### Individual configurations
+`winget configure` may be disabled on a new PC; the script installs the NuGet
+package provider and `Microsoft.WinGet.Client` PowerShell module if missing, then
+enables it automatically. It suppresses the NuGet confirmation prompts and
+temporarily trusts PSGallery for the module install, restoring its previous policy
+afterward. When running commands manually, enable it first:
 ```powershell
+winget configure --enable
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/ui-theme.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/taskbar.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/start-menu.dsc.yaml --accept-configuration-agreements
