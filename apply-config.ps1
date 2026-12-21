@@ -23,17 +23,34 @@ $baseUrl = "https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/mai
 
 Write-Host "Starting DSC configuration..." -ForegroundColor Green
 
+$ready = $true
+
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     Write-Host "winget was not found. Install App Installer from the Microsoft Store first." -ForegroundColor Red
-    exit 1
+    $ready = $false
+}
+
+if ($ready) {
+    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if (-not $isAdmin) {
+        Write-Host "Enabling 'winget configure' requires an administrator PowerShell. Re-run as administrator." -ForegroundColor Red
+        $ready = $false
+    }
 }
 
 # 'winget configure' is not always enabled on a new PC
-Write-Host "Enabling 'winget configure'..." -ForegroundColor Cyan
-winget configure --enable
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Failed to enable 'winget configure'" -ForegroundColor Red
-    exit $LASTEXITCODE
+if ($ready) {
+    Write-Host "Enabling 'winget configure'..." -ForegroundColor Cyan
+    winget configure --enable
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Failed to enable 'winget configure' (exit code $LASTEXITCODE)" -ForegroundColor Red
+        $ready = $false
+    }
+}
+
+# Skip all configs on failure; 'exit' would close the window when run via 'irm | iex'
+if (-not $ready) {
+    $configs = @()
 }
 
 foreach ($config in $configs) {
@@ -54,4 +71,8 @@ foreach ($config in $configs) {
     }
 }
 
-Write-Host "`nConfiguration complete!" -ForegroundColor Green
+if ($ready) {
+    Write-Host "`nConfiguration complete!" -ForegroundColor Green
+} else {
+    Write-Host "`nConfiguration aborted." -ForegroundColor Red
+}
