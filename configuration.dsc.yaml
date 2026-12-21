@@ -367,7 +367,7 @@ properties:
     - resource: PSDscResources/Registry
       id: ContextMenuPrerequisiteOptions
       directives:
-        description: Set context menu customization override options
+        description: Set context menu prerequisite override options
         allowPrerelease: true
       settings:
         Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\156965516
