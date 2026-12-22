@@ -252,6 +252,30 @@ def test_explorer_compact_view(filename):
     }
 
 
+def test_modern_boot_animation_override():
+    filename = "boot-animation.dsc.yaml"
+    configured = resources(ROOT / filename)
+    prefix = (
+        "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control"
+        "\\FeatureManagement\\Overrides\\8\\4172144782"
+    )
+    expected = {
+        (prefix, "EnabledState"): 2,
+        (prefix, "EnabledStateOptions"): 0,
+    }
+    assert {
+        (r["settings"]["Key"], r["settings"]["ValueName"]): r["settings"]["ValueData"]
+        for r in configured
+    } == expected
+    for resource in configured:
+        assert resource["resource"] == "PSDscResources/Registry"
+        assert resource["settings"]["ValueType"] == "DWord"
+        assert resource["settings"]["Ensure"] == "Present"
+        assert resource["settings"]["Force"] is True
+    minimum = load(ROOT / filename)["properties"]["assertions"][0]["settings"]["MinVersion"]
+    assert minimum == "10.0.26300.8289"
+
+
 def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]
