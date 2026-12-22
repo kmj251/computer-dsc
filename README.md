@@ -50,6 +50,29 @@ winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/re
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/configuration.dsc.yaml --accept-configuration-agreements
 ```
 
+### Taskbar search-mode error
+
+The upstream Taskbar resource can fail while testing the current state with
+`Cannot convert null to type "SearchBoxMode"` if the existing
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Search\SearchboxTaskbarMode`
+value is outside its supported range of `0` through `3`. The requested
+`ShowIconOnly` setting is valid; removing it alone does not avoid the error,
+because the resource still reads the current search mode.
+
+Both `taskbar.dsc.yaml` and the legacy `configuration.dsc.yaml` explicitly set
+that DWORD to `1` (icon-only) through a Registry prerequisite before the Taskbar
+resource runs. This preserves the intended taskbar settings without patching
+the module or changing the separate modern Search feature flags.
+
+To reapply the updated local configuration, run in an administrator PowerShell:
+
+```powershell
+winget configure --file .\taskbar.dsc.yaml --accept-configuration-agreements
+```
+
+The remote quick-setup command uses files from `main`, not unpublished local
+changes.
+
 ### New Start menu controls
 
 Both `start-menu.dsc.yaml` and the legacy `configuration.dsc.yaml` require
