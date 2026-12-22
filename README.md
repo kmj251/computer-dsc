@@ -125,6 +125,22 @@ configuration you continue applying.
 To stop forcing the section settings, remove the `StartMenuAllAppsViewMode` and
 `StartMenuShow*` resources as well.
 
+### File size units in File Explorer
+
+The legacy `configuration.dsc.yaml` persistently enables ViVeTool feature ID
+**61014711**, which makes File Explorer's Details view show file sizes in
+appropriate KB, MB, or GB units instead of only KB. Its encoded
+FeatureManagement registry ID is `1852553359`; no ViVeTool download is needed.
+A **Windows restart** is required for the override to take effect.
+
+To revert to Windows-managed behavior, remove the `Feature61014711*` resources
+from any configuration you continue applying, then delete the override subkey
+and restart Windows:
+
+```powershell
+Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1852553359' -Recurse -ErrorAction Stop
+```
+
 ### User profile in the File Explorer navigation pane
 
 `explorer.dsc.yaml` and the merged `configuration.dsc.yaml` pin the current
