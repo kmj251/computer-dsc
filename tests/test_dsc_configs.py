@@ -1,5 +1,7 @@
 """Static validation of the DSC configuration files and apply script."""
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -9,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = sorted(ROOT.glob("*.dsc.yaml"))
 SCHEMA_HEADER = "# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2"
 REGISTRY_TYPES = {"String", "Binary", "DWord", "QWord", "MultiString", "ExpandString"}
+GENERATED = {"configuration.dsc.yaml", "configuration-no-software.dsc.yaml"}
 BUILD_RE = re.compile(r"^\d+\.\d+\.\d+(\.\d+)?$")
 
 
@@ -78,6 +81,23 @@ class TestConfig:
                     assert r["settings"].get(k), f"{k} missing"
 
 
+def test_generated_configs_are_up_to_date():
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "build-config.py"), "--check"], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_merged_config_restarts_explorer_once_at_end():
+    scripts = [
+        r["id"]
+        for r in resources(ROOT / "configuration.dsc.yaml")
+        if r["resource"] == "PSDscResources/Script" and "Stop-Process -Name explorer" in r["settings"]["SetScript"]
+    ]
+    assert scripts == ["RestartExplorer"]
+    assert resources(ROOT / "configuration.dsc.yaml")[-1]["id"] == "RestartExplorer"
+
+
 def test_apply_script_references_existing_configs():
     script = (ROOT / "apply-config.ps1").read_text(encoding="utf-8")
     referenced = set(re.findall(r'"([\w-]+\.dsc\.yaml)"', script))
@@ -89,7 +109,7 @@ def test_apply_script_references_existing_configs():
 def test_apply_script_covers_all_configs():
     script = (ROOT / "apply-config.ps1").read_text(encoding="utf-8")
     referenced = set(re.findall(r'"([\w-]+\.dsc\.yaml)"', script))
-    missing = {p.name for p in CONFIGS} - referenced - {"configuration.dsc.yaml"}
+    missing = {p.name for p in CONFIGS} - referenced - GENERATED
     assert not missing, f"configs not applied by apply-config.ps1: {missing}"
 
 
@@ -277,7 +297,7 @@ def test_modern_boot_animation_override():
 
 
 def test_feature_61014711_override():
-    configured = resources(ROOT / "configuration.dsc.yaml")
+    configured = resources(ROOT / "explorer.dsc.yaml")
     key = (
         "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control"
         "\\FeatureManagement\\Overrides\\8\\1852553359"
