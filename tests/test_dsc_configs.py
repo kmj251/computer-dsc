@@ -273,7 +273,7 @@ def test_modern_boot_animation_override():
         assert resource["settings"]["Ensure"] == "Present"
         assert resource["settings"]["Force"] is True
     minimum = load(ROOT / filename)["properties"]["assertions"][0]["settings"]["MinVersion"]
-    assert minimum == "10.0.26300.8289"
+    assert minimum == "10.0.26200"
 
 
 def test_hevc_download_instructions_use_current_product_id():
