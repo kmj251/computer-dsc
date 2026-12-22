@@ -276,6 +276,23 @@ def test_modern_boot_animation_override():
     assert minimum == "10.0.26200"
 
 
+def test_feature_61014711_override():
+    configured = resources(ROOT / "configuration.dsc.yaml")
+    key = (
+        "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control"
+        "\\FeatureManagement\\Overrides\\8\\1852553359"
+    )
+    expected = {
+        ("Feature61014711Enabled", key, "EnabledState"): 2,
+        ("Feature61014711Options", key, "EnabledStateOptions"): 0,
+    }
+    assert {
+        (r["id"], r["settings"]["Key"], r["settings"]["ValueName"]): r["settings"]["ValueData"]
+        for r in configured
+        if r.get("id", "").startswith("Feature61014711")
+    } == expected
+
+
 def test_hevc_download_instructions_use_current_product_id():
     script = next(
         r["settings"]["SetScript"]
