@@ -6,7 +6,7 @@ properties:
         description: Verify minimum OS version requirement
         allowPrerelease: true
       settings:
-        MinVersion: '10.0.26300.8289'
+        MinVersion: '10.0.26200'
   configurationVersion: 0.2.0
   resources:
     # Persistent user-priority override for ViVeTool feature ID 59728252.
