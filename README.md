@@ -44,6 +44,7 @@ winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/re
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/desktop.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/explorer.dsc.yaml --accept-configuration-agreements
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/software.dsc.yaml --accept-configuration-agreements
+winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/boot-animation.dsc.yaml --accept-configuration-agreements
 ```
 
 ### Legacy (all-in-one, including the GitHub Copilot app and CLI)
