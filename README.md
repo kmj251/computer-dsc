@@ -27,7 +27,14 @@ irm https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/apply-
 
 # Skip software installation
 .\apply-config.ps1 -SkipSoftware
+
+# Apply each file separately instead of one merged run
+.\apply-config.ps1 -Individual
 ```
+
+By default the script applies the single merged `configuration.dsc.yaml` (or
+`configuration-no-software.dsc.yaml` with `-SkipSoftware`), so there is one
+agreement prompt and Explorer restarts once at the end.
 
 ### Individual configurations
 `winget configure` may be disabled on a new PC; the script installs the NuGet
@@ -47,26 +54,31 @@ winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/re
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/boot-animation.dsc.yaml --accept-configuration-agreements
 ```
 
-### Legacy (all-in-one, including the GitHub Copilot app and CLI)
+### Merged (all files in one run)
 ```powershell
 winget configure --file https://raw.githubusercontent.com/kmj251/computer-dsc/refs/heads/main/configuration.dsc.yaml --accept-configuration-agreements
 ```
 
+`configuration.dsc.yaml` and `configuration-no-software.dsc.yaml` are
+**generated** from the modular files; do not edit them. After changing any
+`*.dsc.yaml` part, run `python build-config.py` (CI runs `--check`). The merged
+files drop the per-file Explorer restart scripts and add a single one at the end.
+
 ### Taskbar settings
 
-`taskbar.dsc.yaml` and the legacy `configuration.dsc.yaml` set the taskbar
+`taskbar.dsc.yaml` and the merged `configuration.dsc.yaml` set the taskbar
 through per-user registry values instead of the
 `Microsoft.Windows.Developer/Taskbar` resource, which failed while testing the
 current state with `Cannot convert null to type "SearchBoxMode"` even for valid
 values. The values are: search icon only (`SearchboxTaskbarMode=1`), centered
 (`TaskbarAl=1`), labels always hidden (`TaskbarGlomLevel=0`), Task View shown
 (`ShowTaskViewButton=1`), and Widgets hidden (`TaskbarDa=0`). The standalone
-configuration restarts Explorer to apply them; the legacy configuration relies on
-its later Explorer restarts.
+configuration restarts Explorer to apply them; the merged configuration restarts
+Explorer once at the end.
 
 ### New Start menu controls
 
-Both `start-menu.dsc.yaml` and the legacy `configuration.dsc.yaml` require
+Both `start-menu.dsc.yaml` and the merged `configuration.dsc.yaml` require
 Windows 11 build **26200.9278 or newer**. They persistently enable feature IDs
 **61161244** (rollout prerequisite) and **61754985** (Start menu customization),
 corresponding to `vivetool /enable /id:61161244,61754985`. See the
@@ -115,7 +127,7 @@ To stop forcing the section settings, remove the `StartMenuAllAppsViewMode` and
 
 ### User profile in the File Explorer navigation pane
 
-`explorer.dsc.yaml` and the legacy `configuration.dsc.yaml` pin the current
+`explorer.dsc.yaml` and the merged `configuration.dsc.yaml` pin the current
 user's profile folder to the left navigation pane. This adds only the profile
 folder; it does not enable **Show all folders**.
 
@@ -135,7 +147,7 @@ Remove-ItemProperty -LiteralPath 'HKCU:\Software\Classes\CLSID\{59031a47-3f72-44
 
 ### New taskbar Search
 
-`search.dsc.yaml` and the legacy `configuration.dsc.yaml` require Windows 11
+`search.dsc.yaml` and the merged `configuration.dsc.yaml` require Windows 11
 build **26200.10248 or newer** (25H2) or 26300.10248 (26H2). They persistently
 enable feature IDs **58381341** (new WinUI Search) and **61161304** (December
 update feature bundle, which may enable other features), corresponding to
@@ -150,9 +162,9 @@ As with the Start menu controls, DSC writes the registry overrides directly
 
 ### Customizable context menu
 
-`explorer.dsc.yaml` and the legacy `configuration.dsc.yaml` enable the new
+`explorer.dsc.yaml` and the merged `configuration.dsc.yaml` enable the new
 Windows 11 context menu customization experience. The standalone Explorer
-configuration requires build **26200.9818 or newer**; the legacy configuration
+configuration requires build **26200.9818 or newer**; the merged configuration
 retains its higher minimum build requirement for the new Search.
 
 Both configurations also enable File Explorer's **Compact View**, including
