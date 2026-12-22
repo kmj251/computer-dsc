@@ -93,6 +93,34 @@ def test_apply_script_covers_all_configs():
     assert not missing, f"configs not applied by apply-config.ps1: {missing}"
 
 
+@pytest.mark.parametrize("filename", ["taskbar.dsc.yaml", "configuration.dsc.yaml"])
+def test_taskbar_search_mode_is_initialized_before_taskbar(filename):
+    configured = resources(ROOT / filename)
+    prerequisites = [
+        r for r in configured if r.get("id") == "TaskbarSearchIconOnly"
+    ]
+    assert len(prerequisites) == 1
+    prerequisite = prerequisites[0]
+    assert prerequisite["resource"] == "PSDscResources/Registry"
+    assert prerequisite["settings"] == {
+        "Key": (
+            "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion"
+            "\\Search"
+        ),
+        "ValueName": "SearchboxTaskbarMode",
+        "ValueData": 1,
+        "ValueType": "DWord",
+        "Force": True,
+        "Ensure": "Present",
+    }
+    taskbars = [
+        r for r in configured if r["resource"] == "Microsoft.Windows.Developer/Taskbar"
+    ]
+    assert len(taskbars) == 1
+    assert prerequisite["id"] in taskbars[0].get("dependsOn", [])
+    assert taskbars[0]["settings"]["SearchboxMode"] == "ShowIconOnly"
+
+
 @pytest.mark.parametrize("filename", ["start-menu.dsc.yaml", "configuration.dsc.yaml"])
 def test_start_menu_size_is_forced_small(filename):
     matches = [
