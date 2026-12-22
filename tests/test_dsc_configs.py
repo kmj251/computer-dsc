@@ -94,31 +94,37 @@ def test_apply_script_covers_all_configs():
 
 
 @pytest.mark.parametrize("filename", ["taskbar.dsc.yaml", "configuration.dsc.yaml"])
-def test_taskbar_search_mode_is_initialized_before_taskbar(filename):
+def test_taskbar_settings_use_registry_not_buggy_resource(filename):
     configured = resources(ROOT / filename)
-    prerequisites = [
-        r for r in configured if r.get("id") == "TaskbarSearchIconOnly"
-    ]
-    assert len(prerequisites) == 1
-    prerequisite = prerequisites[0]
-    assert prerequisite["resource"] == "PSDscResources/Registry"
-    assert prerequisite["settings"] == {
-        "Key": (
-            "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion"
-            "\\Search"
-        ),
-        "ValueName": "SearchboxTaskbarMode",
-        "ValueData": 1,
-        "ValueType": "DWord",
-        "Force": True,
-        "Ensure": "Present",
-    }
-    taskbars = [
+    assert not [
         r for r in configured if r["resource"] == "Microsoft.Windows.Developer/Taskbar"
     ]
-    assert len(taskbars) == 1
-    assert prerequisite["id"] in taskbars[0].get("dependsOn", [])
-    assert taskbars[0]["settings"]["SearchboxMode"] == "ShowIconOnly"
+    advanced = (
+        "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion"
+        "\\Explorer\\Advanced"
+    )
+    search = (
+        "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search"
+    )
+    expected = {
+        "TaskbarSearchIconOnly": (search, "SearchboxTaskbarMode", 1),
+        "TaskbarAlignmentMiddle": (advanced, "TaskbarAl", 1),
+        "TaskbarHideLabelsAlways": (advanced, "TaskbarGlomLevel", 0),
+        "TaskbarTaskViewShow": (advanced, "ShowTaskViewButton", 1),
+        "TaskbarWidgetsHide": (advanced, "TaskbarDa", 0),
+    }
+    by_id = {r.get("id"): r for r in configured}
+    for rid, (key, name, value) in expected.items():
+        r = by_id[rid]
+        assert r["resource"] == "PSDscResources/Registry"
+        assert r["settings"] == {
+            "Key": key,
+            "ValueName": name,
+            "ValueData": value,
+            "ValueType": "DWord",
+            "Force": True,
+            "Ensure": "Present",
+        }
 
 
 @pytest.mark.parametrize("filename", ["start-menu.dsc.yaml", "configuration.dsc.yaml"])
