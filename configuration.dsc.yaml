@@ -38,7 +38,7 @@ properties:
       settings:
         Alignment: Middle # [KeepCurrentValue, Middle]
         HideLabelsMode: Always # [KeepCurrentValue, WhenFull, Always]
-        SearchboxMode: ShowIconOnly # [KeepCurrentValue, Hide, ShowIconOnly, SearchBox, ShowIconAndLabel]
+        SearchBoxMode: ShowIconOnly # [KeepCurrentValue, Hide, ShowIconOnly, SearchBox, ShowIconAndLabel]
         TaskViewButton: Show # [KeepCurrentValue, Hide]
         WidgetsButton: Hide # [KeepCurrentValue, Hide]
         RestartExplorer: True # Use caution when setting `RestartExplorer: true` as this will force explorer to close. Required for `HideLabelsMode`.
