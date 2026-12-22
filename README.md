@@ -10,6 +10,7 @@ Windows configuration files using DSC (Desired State Configuration).
 - **search.dsc.yaml** - Forced enablement of the new WinUI taskbar Search (Windows 11 build 26200.10248 or newer)
 - **desktop.dsc.yaml** - Desktop icon settings and layout
 - **explorer.dsc.yaml** - Windows Explorer settings and customizable context menu (Windows 11 build 26200.9818 or newer)
+- **boot-animation.dsc.yaml** - Modern sign-in, shutdown, and restart animation (Windows 11 build 26300.8289 or newer)
 - **software.dsc.yaml** - Software installation via WinGet, including the GitHub Copilot app and CLI
 
 ## Usage
@@ -185,4 +186,27 @@ administrator PowerShell and restart:
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4055089295' -Recurse -ErrorAction Stop
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\156965516' -Recurse -ErrorAction Stop
 Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1853201550' -Recurse -ErrorAction Stop
+```
+
+### Modern sign-in and shutdown animation
+
+`boot-animation.dsc.yaml` requires Windows 11 build **26300.8289 or newer** and
+persistently enables ViVeTool feature ID **59728252**, replacing the legacy
+spinning dots with the modern boot animation on sign-in, shutdown, and restart
+screens. Its encoded FeatureManagement registry ID is `4172144782`; no ViVeTool
+download is needed. A **Windows restart** is required for the override to take
+effect.
+
+Run in an administrator PowerShell:
+
+```powershell
+winget configure --file .\boot-animation.dsc.yaml --accept-configuration-agreements
+```
+
+To revert to Windows-managed behavior, remove the `BootAnimation*` resources
+from any configuration you continue applying, then delete the override key and
+restart Windows:
+
+```powershell
+Remove-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4172144782' -Recurse -ErrorAction Stop
 ```

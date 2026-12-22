@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+properties:
+  assertions:
+    - resource: Microsoft.Windows.Developer/OsVersion
+      directives:
+        description: Verify minimum OS version requirement
+        allowPrerelease: true
+      settings:
+        MinVersion: '10.0.26300.8289'
+  configurationVersion: 0.2.0
+  resources:
+    # Persistent user-priority override for ViVeTool feature ID 59728252.
+    # Registry subkeys use encoded IDs, not the IDs accepted by ViVeTool.
+    - resource: PSDscResources/Registry
+      id: BootAnimationEnabled
+      directives:
+        description: Enable the modern sign-in, shutdown, and restart animation
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4172144782
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: BootAnimationOptions
+      directives:
+        description: Set modern animation override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\4172144782
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present

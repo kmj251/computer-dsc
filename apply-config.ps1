@@ -12,7 +12,8 @@ $configs = @(
     "start-menu.dsc.yaml",
     "search.dsc.yaml",
     "desktop.dsc.yaml",
-    "explorer.dsc.yaml"
+    "explorer.dsc.yaml",
+    "boot-animation.dsc.yaml"
 )
 
 if (-not $SkipSoftware) {
