@@ -485,6 +485,32 @@ properties:
         ValueType: DWord
         Force: true
         Ensure: Present
+    # Persistent user-priority override for ViVeTool feature ID 61014711.
+    # Registry subkeys use encoded IDs, not the IDs accepted by ViVeTool.
+    - resource: PSDscResources/Registry
+      id: Feature61014711Enabled
+      directives:
+        description: Enable Windows 11 feature 61014711
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1852553359
+        ValueName: EnabledState
+        ValueData: 2
+        ValueType: DWord
+        Force: true
+        Ensure: Present
+    - resource: PSDscResources/Registry
+      id: Feature61014711Options
+      directives:
+        description: Set feature 61014711 override options
+        allowPrerelease: true
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1852553359
+        ValueName: EnabledStateOptions
+        ValueData: 0
+        ValueType: DWord
+        Force: true
+        Ensure: Present
     - resource: Microsoft.Windows.Developer/WindowsExplorer
       directives:
         description: Modify Windows Explorer settings
